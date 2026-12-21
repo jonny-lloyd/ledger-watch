@@ -1,0 +1,926 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1d32">
+ <title>iPhone widget | Ledger Watch</title>
+ <style>
+ *{box-sizing:border-box}
+ :root{--ink:#112d40;--line:#d9e3e8;--green:#006854;--navy:#0a1325;--muted:#4c6373;--mint:#7bd4b1;--sky:#95bdfc}
+ body{margin:0;font:1rem/1.5 system-ui,-apple-system,sans-serif;background:#f4f7f9;color:var(--ink);-webkit-text-size-adjust:100%}
+ a,button,summary{font:inherit;cursor:pointer;font-weight:620;text-underline-offset:.2em;color:var(--green)}
+ button{border:none;background:none;padding:0}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #2b91f3;outline-offset:2px}
+ header{color:#fff;background:#0b1d32}nav,main{width:min(96%,1000px);margin:auto;padding:0 15px}
+ nav,nav a,.row,.actions,.tabs,.lead,.end,.panelhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+ nav{padding-block:17px}nav a{color:#fff;text-decoration:none;font-size:.91rem}nav a:first-child{font-size:1.13rem;letter-spacing:-.035em;gap:8px}
+ h1,h2,p{margin:0}main{padding-block:30px 52px}h1{font-size:clamp(1.85rem,5vw,2.8rem);letter-spacing:-.045em;line-height:1.1}h2{font-size:1.25rem;letter-spacing:-.025em}
+ .meta,.lede,.fine,.method{color:var(--muted)}.meta{font-size:.9rem;margin-top:8px}.lede{font-size:1.06rem;margin:14px 0 18px;max-width:46ch}
+ .setup{display:grid;grid-template-columns:1fr 420px;gap:42px;align-items:start}.setup h1{max-width:16ch}
+ #copy{background:#006652;color:white;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:12px;padding:14px 24px;font-weight:680;font-size:1.04rem;width:100%;max-width:400px;box-shadow:0 3px 0 #004b3c}
+ #copy:active{transform:translateY(2px)}#result{font-size:.91rem;color:#006652;min-height:1.75em;margin-top:7px}ol{margin:0 0 16px;padding:0 0 0 1.4rem}li{margin-bottom:10px;padding-left:3px}li::marker{font-weight:700;color:var(--green)}
+ details{margin-top:18px}summary{font-size:.95rem}textarea{width:100%;min-height:160px;background:#fff;border:1px solid #ced8df;font:1rem/1.35 monospace;resize:vertical;padding:12px;border-radius:12px;margin-top:12px}
+ .widget{background:var(--navy);color:#f5f8ff;border-radius:32px;padding:20px;box-shadow:0 15px 36px #09233c1a;font-variant-numeric:tabular-nums}
+ .widget .when{color:#a9bad3;font-weight:500;font-size:.86rem}.logo{display:flex;align-items:center;gap:8px;font-weight:720;letter-spacing:-.02em}
+ .news{border-bottom:1px solid #293e59;padding:9px 0 14px;margin-bottom:13px}
+ .blurb{font-size:1rem;line-height:1.22;border-left:3px solid var(--accent);margin-top:12px;padding-left:10px;letter-spacing:-.02em}
+ .blurb p{font-size:.895rem;color:#c7d4e9;margin-top:3px;letter-spacing:0}.blurb strong{font-weight:680}.symbol{color:var(--accent);float:right;font-size:.8rem}
+ .widget .sub{font-weight:650;font-size:.93rem}.widget .sub small,.end,.widget .hdr{font-size:.8rem;color:#a9bad3;font-weight:500}
+ .grid{font-variant-numeric:tabular-nums;display:grid;grid-template-columns:minmax(0,1.65fr) repeat(2,minmax(0,1fr)) minmax(0,.9fr) minmax(0,.8fr);gap:4px;text-align:right;align-items:center}
+ .grid span:first-child,.grid button:first-child{text-align:left}.grid>span{min-width:0}.widget .grid{font-size:.875rem;letter-spacing:-.025em;padding:3px 0}.widget .hdr{padding-top:8px}
+ .widget .grid span:nth-child(2){color:var(--mint)}.widget .grid span:nth-child(3){color:var(--sky)}
+ .end{margin-top:10px}.spark{display:block;width:100%;height:18px}.fine{font-size:.9rem;margin-top:14px}.fine a{white-space:nowrap}
+ .tabs{display:inline-flex;padding:4px;border:1px solid var(--line);background:#e8eff2;border-radius:13px;gap:2px}
+ .tabs button{color:#415869;font-weight:600;font-size:.95rem;border-radius:9px;padding:7px 14px}
+ .tabs button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #122a4521;color:#0d3249}
+ .panelhead{margin-top:24px;flex-wrap:wrap;gap:12px}.panelhead p{color:var(--muted);font-size:.92rem}
+ .board{background:white;border:1px solid var(--line);border-radius:18px;padding:14px 22px;margin:15px 0 24px}
+ #rows .grid{border-top:1px solid #e4ecef;padding:12px 0;width:100%;font-size:1rem;color:var(--ink);font-weight:500}
+ #rows button.grid:hover,#rows button[aria-pressed=true]{background:#f0f8f7}
+ #rows .hdr{border:none;padding:4px 0 10px;color:var(--muted);font-size:.91rem}
+ #rows .grid span:first-child{padding-left:6px;font-weight:640}
+ #rows .grid span:last-child{padding-right:6px}#rows .grid span:nth-child(2){color:#006854;font-weight:660}
+ .chart{background:#10273e;color:white;padding:22px 26px;border-radius:18px}.chart p,.chart .end{color:#cad7e6;font-size:.94rem}
+ .chart h2{margin-bottom:6px}.chart .end{font-variant-numeric:tabular-nums}.plot svg{width:100%;height:115px;display:block;margin-top:10px}
+ .plot .none{padding:22px 0;color:var(--mint)}.method{margin-top:24px}.method p{margin-top:12px}.method a{display:inline-block;margin-right:12px}
+ .flag{border-left:4px solid #da9d39;padding:9px 14px;margin:15px 0;background:#fff5dc;color:#543a11}
+ @media(max-width:810px){.setup{grid-template-columns:1fr;gap:24px}.setup h1{max-width:none}.setup>div{width:100%;min-width:0}.widget{max-width:440px;margin:auto}.setup{max-width:540px}main{padding-block:24px}#copy{max-width:none}.panelhead{display:block}.panelhead p{margin-top:9px}.lead{display:block}.lead a{display:inline-block;margin-top:10px}}
+ @media(max-width:540px){nav,main{width:100%;padding-inline:16px}nav{gap:8px}nav a{font-size:.88rem}nav a:first-child{font-size:1rem}.board{margin-inline:-9px;padding:10px 6px}#rows .grid{font-size:clamp(.78rem,3.53vw,.94rem);gap:2px}#rows .hdr{font-size:.83rem}.chart{padding:16px}.tabs{width:100%}.tabs button{padding-inline:6px;flex:auto}.widget{padding:15px;border-radius:25px}.widget .grid{font-size:clamp(.74rem,3.43vw,.925rem);gap:2px}.widget .sub{font-size:.87rem}.blurb{font-size:.92rem}.blurb p{font-size:.835rem}.widget .when{font-size:.8rem}.widget .sub small,.end{font-size:.75rem}}
+ </style></head><body><div id="lw-freshness" data-date="2026-12-19" role="status" style="background:#ffedbe;color:#573609;padding:14px;text-align:center;font-weight:600" hidden></div>
+ <header><nav><a href="https://jonny-lloyd.github.io/ledger-watch/"><svg width="23" height="23" viewBox="0 0 25 25" aria-hidden="true" fill="none" stroke-width="4" stroke-linecap="round"><path stroke="#95bdfc" d="M4 20v-7m16 7V10"/><path stroke="#7bd4b1" d="M12 20V4"/></svg>Ledger Watch</a><a href="https://jonny-lloyd.github.io/ledger-watch/tracker/">Activity tracker</a><a href="https://jonny-lloyd.github.io/ledger-watch/">Full report</a></nav></header>
+ <main class="setup">
+ 
+ <div><h1>Update your Ledger Watch widget</h1><p class="lede">Keep your Home Screen widget. Replace the script once for shorter headlines and a daily comparison of Solana and Ethereum.</p>
+ <button type="button" id="copy"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1"/></svg><span>Copy Scriptable code</span></button>
+ <p id="result" role="status" aria-live="polite"></p>
+ <ol><li>Open <b>Scriptable</b> and tap the <b>•••</b> on Ledger Watch.</li><li>In the editor, tap the code, choose <b>Select All</b>, then <b>Paste</b>.</li><li>Press <b>▶</b> to preview, then close the preview and tap <b>Done</b>. Keep the same script name.</li></ol>
+ <p class="fine">Tap a headline for the full report or the table for longer trends. iOS controls the exact refresh time.</p>
+ <details id="details"><summary>View or copy the code manually</summary><textarea id="code" readonly spellcheck="false" aria-label="Scriptable source">// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
+// icon-color: deep-blue; icon-glyph: chart-line;
+
+// Ledger Watch 3.0  |  Scriptable for iPhone
+// Replace the contents of Ledger Watch. Keep your existing Large widget.
+// Tap a headline for sources. Tap the comparison for history and peers.
+// The widget needs no login. Only the optional Shortcuts check uses notifications.
+// On supported versions, Refresh re-runs the widget.
+
+const HOME = &quot;https://jonny-lloyd.github.io/ledger-watch/&quot;;
+const CHAINS = [&quot;Solana&quot;, &quot;Ethereum&quot;, &quot;Tron&quot;, &quot;BNB Chain&quot;];
+
+const DAY = 86400000, MIN = 60000;
+const WHEN = { start: 360, target: 420, overdue: 435 }; // 06:00, 07:00, 07:15 UK
+const PALETTE = {
+  base: &quot;#0A1325&quot;, panel: &quot;#15243C&quot;, white: &quot;#F5F8FF&quot;, pale: &quot;#C7D4E9&quot;,
+  soft: &quot;#9FB0CA&quot;, rule: &quot;#283B55&quot;, blue: &quot;#95BDFC&quot;, bar: &quot;#6B92C8&quot;,
+  mint: &quot;#7BD4B1&quot;, coral: &quot;#FE9495&quot;, gold: &quot;#F5C36A&quot;
+};
+const P = PALETTE;
+const effects = { Strengthened: P.mint, Weakened: P.coral, Mixed: P.gold, Watching: P.blue };
+const months = &quot;Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec&quot;.split(&quot; &quot;);
+const isApp = !!config.runsInApp &amp;&amp; !config.runsInWidget;
+const family = config.widgetFamily || &quot;large&quot;;
+const pad = n =&gt; String(n).padStart(2, &quot;0&quot;);
+const clean = x =&gt; typeof x === &quot;string&quot; ? x.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, &quot; &quot;).replace(/\s+/g, &quot; &quot;).trim() : &quot;&quot;;
+const nonempty = x =&gt; clean(x).length &gt; 0;
+const obj = x =&gt; !!x &amp;&amp; typeof x === &quot;object&quot; &amp;&amp; !Array.isArray(x);
+const finite = n =&gt; typeof n === &quot;number&quot; &amp;&amp; Number.isFinite(n);
+const validPair = a =&gt; Array.isArray(a) &amp;&amp; a.length === 2 &amp;&amp; finite(a[0]) &amp;&amp;
+  a[0] &gt;= 0 &amp;&amp; Number.isSafeInteger(a[1]) &amp;&amp; a[1] &gt; 0;
+const validRows = a =&gt; Array.isArray(a) &amp;&amp; a.length === CHAINS.length &amp;&amp; a.every(validPair);
+
+// Civil dates are UK dates even when travelling. Calendar arithmetic uses UTC
+// day numbers, so a 23 or 25 hour Sunday still counts as exactly one day.
+function offset(t) {
+  const y = new Date(t).getUTCFullYear();
+  const sunday = m =&gt; {
+    const end = Date.UTC(y, m + 1, 0, 1);
+    return end - new Date(end).getUTCDay() * DAY;
+  };
+  return t &gt;= sunday(2) &amp;&amp; t &lt; sunday(9) ? 60 * MIN : 0;
+}
+const dayOf = t =&gt; new Date(t + offset(t)).toISOString().slice(0, 10);
+const epoch = d =&gt; Date.parse(d + &quot;T00:00:00Z&quot;);
+const shift = (d, n) =&gt; new Date(epoch(d) + n * DAY).toISOString().slice(0, 10);
+const realDay = d =&gt; typeof d === &quot;string&quot; &amp;&amp; /^\d{4}-\d{2}-\d{2}$/.test(d) &amp;&amp;
+  finite(epoch(d)) &amp;&amp; shift(d, 0) === d;
+function at(d, minute) {
+  const wall = epoch(d) + minute * MIN;
+  return wall - offset(wall - offset(wall));
+}
+function shortDay(d) { return Number(d.slice(8)) + &quot; &quot; + months[Number(d.slice(5, 7)) - 1]; }
+function timeUK(t) {
+  const d = new Date(t + offset(t));
+  return pad(d.getUTCHours()) + &quot;:&quot; + pad(d.getUTCMinutes());
+}
+const stamp = t =&gt; shortDay(dayOf(t)) + &quot; &quot; + timeUK(t);
+function nextCheck(now, mode) {
+  const today = dayOf(now);
+  const start = at(today, WHEN.start), target = at(today, WHEN.target);
+  const cutoff = at(today, WHEN.overdue), midnight = at(shift(today, 1), 0);
+  // Ask iOS for a new date at midnight, then a check before and at the target.
+  // These are earliest requested times. iOS controls the actual refresh.
+  if (mode === &quot;live&quot;) return now &lt; target ? target : midnight;
+  if (mode === &quot;waiting&quot; &amp;&amp; now &lt; start) return start;
+  let gap = mode === &quot;failed&quot; ? 15 : now &lt; cutoff ? 10 : 30;
+  const boundary = [start, target, cutoff, midnight].find(t =&gt; t &gt; now);
+  return Math.min(now + gap * MIN, boundary);
+}
+
+// Check raw amounts as well as the display values. A missing, duplicate or
+// inconsistent chain must never produce a complete edition or a zero dollar row.
+function pairsOf(f) {
+  const haveRaw = Array.isArray(f.metrics), haveTable = Array.isArray(f.comparison);
+  if (!haveRaw &amp;&amp; !haveTable) return null;
+  if ((f.metrics !== undefined &amp;&amp; (!haveRaw || f.metrics.length !== 4)) ||
+      (f.comparison !== undefined &amp;&amp; (!haveTable || f.comparison.length !== 4))) return null;
+  const pairs = CHAINS.map(name =&gt; {
+    const a = haveRaw &amp;&amp; f.metrics.find(v =&gt; Array.isArray(v) &amp;&amp; v[0] === name);
+    const b = haveTable &amp;&amp; f.comparison.find(v =&gt; obj(v) &amp;&amp; v.network === name);
+    if ((haveRaw &amp;&amp; !a) || (haveTable &amp;&amp; !b)) return null;
+    const pair = a ? [a[1], a[2]] : [b.revenue_usd, b.active_addresses];
+    if (!validPair(pair)) return null;
+    if (b &amp;&amp; (b.revenue_usd !== pair[0] || b.active_addresses !== pair[1] ||
+        !finite(b.usd_per_active_address) || b.usd_per_active_address &lt; 0 ||
+        Math.abs(b.usd_per_active_address - pair[0] / pair[1]) &gt; 0.000000501)) return null;
+    return pair;
+  });
+  return validRows(pairs) ? pairs : null;
+}
+function validStory(a, date) {
+  return obj(a) &amp;&amp; [a.topic, a.title, a.fact, a.why].every(nonempty) &amp;&amp;
+    realDay(a.date) &amp;&amp; a.date &lt;= date &amp;&amp; typeof a.effect === &quot;string&quot; &amp;&amp;
+    Object.prototype.hasOwnProperty.call(effects, a.effect) &amp;&amp;
+    Array.isArray(a.sources) &amp;&amp; a.sources.length &gt; 0 &amp;&amp; a.sources.every(v =&gt;
+      Array.isArray(v) &amp;&amp; nonempty(v[0]) &amp;&amp; typeof v[1] === &quot;string&quot; &amp;&amp; /^https:\/\/[^\s/]+\//i.test(v[1]));
+}
+function inspect(f, now) {
+  if (!obj(f) || f.version !== 1) throw Error(&quot;Unrecognised feed version&quot;);
+  if (!realDay(f.date) || typeof f.checked_at !== &quot;string&quot; ||
+      !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(f.checked_at)) throw Error(&quot;Missing or invalid date&quot;);
+  const time = Date.parse(f.checked_at);
+  if (!finite(time) || time &gt; now + 2 * MIN || f.date &gt; dayOf(now) ||
+      dayOf(time) !== f.date) throw Error(&quot;Inconsistent edition time&quot;);
+  if (!nonempty(f.headline) || !nonempty(f.summary) || typeof f.stale !== &quot;boolean&quot; ||
+      ![&quot;complete&quot;, &quot;partial&quot;].includes(f.coverage) || !Array.isArray(f.gaps) ||
+      !f.gaps.every(nonempty) || ![f.alerts, f.context].every(a =&gt;
+        Array.isArray(a) &amp;&amp; a.length &lt;= 10 &amp;&amp; a.every(x =&gt; validStory(x, f.date)))) {
+    throw Error(&quot;Invalid edition fields&quot;);
+  }
+  const rows = pairsOf(f);
+  const incomplete = f.coverage !== &quot;complete&quot; || f.gaps.length &gt; 0 || !rows;
+  const expected = f.alerts.length ? &quot;alert&quot; : f.coverage === &quot;partial&quot; ? &quot;partial&quot; : &quot;quiet&quot;;
+  // Historical URLs return status=stale. Those amounts are usable only for
+  // their original calendar date. No archive can qualify as the live edition.
+  if (!(f.status === expected || (f.stale &amp;&amp; f.status === &quot;stale&quot;))) throw Error(&quot;Inconsistent status&quot;);
+  return { f, time, rows, incomplete };
+}
+function classify(rec, now) {
+  const today = dayOf(now);
+  if (rec.f.date &lt; today) {
+    if (rec.f.date === shift(today, -1) &amp;&amp; now &lt; at(today, WHEN.overdue)) {
+      return now &lt; at(today, WHEN.target) ? &quot;waiting&quot; : &quot;late&quot;;
+    }
+    return &quot;overdue&quot;;
+  }
+  if (rec.f.stale || now - rec.time &gt; 30 * 3600000) return &quot;stale&quot;;
+  if (rec.incomplete) return &quot;partial&quot;;
+  return &quot;live&quot;;
+}
+
+// Two rotating copies protect the most recent valid snapshot if a write is
+// interrupted. An older installation's cache can be read but is never modified.
+const SLOTS = [&quot;ledger-watch-v3-a.json&quot;, &quot;ledger-watch-v3-b.json&quot;, &quot;ledger-watch-v2-a.json&quot;, &quot;ledger-watch-v2-b.json&quot;];
+function localFile(name) {
+  const fm = FileManager.local();
+  return [fm, fm.joinPath(fm.documentsDirectory(), name)];
+}
+function readDisk(now) {
+  const empty = { rec: null, history: {}, tried: {}, slot: -1, saved: 0 };
+  let best = empty;
+  for (const index of [0, 1, 2, 3, -1]) {
+    if (index &gt; 1 &amp;&amp; best.slot &gt;= 0) break;
+    try {
+      const [fm, path] = localFile(index &lt; 0 ? &quot;ledger-watch-cache.json&quot; : SLOTS[index]);
+      if (!fm.fileExists(path)) continue;
+      const data = JSON.parse(fm.readString(path));
+      const rec = inspect(data.feed, now);
+      if (rec.incomplete || rec.f.stale || rec.f.status === &quot;stale&quot;) continue;
+      const saved = finite(data.saved) ? data.saved : 0;
+      if (best.rec &amp;&amp; (rec.time &lt; best.rec.time || (rec.time === best.rec.time &amp;&amp; saved &lt;= best.saved))) continue;
+      const h = {}, limit = shift(dayOf(now), -59);
+      if (obj(data.history)) {
+        for (const k of Object.keys(data.history)) {
+          if (realDay(k) &amp;&amp; k &gt;= limit &amp;&amp; k &lt;= rec.f.date &amp;&amp; validRows(data.history[k])) h[k] = data.history[k];
+        }
+      }
+      h[rec.f.date] = rec.rows;
+      const tried = {};
+      if (obj(data.tried)) {
+        for (const k of Object.keys(data.tried)) {
+          if (realDay(k) &amp;&amp; k &gt;= limit &amp;&amp; k &lt; rec.f.date &amp;&amp; !h[k] &amp;&amp; finite(data.tried[k])) tried[k] = data.tried[k];
+        }
+      }
+      best = { rec, history: h, tried, slot: index, saved };
+    } catch (_) { /* A bad cache must not prevent a live request. */ }
+  }
+  return best;
+}
+function persist(rec, now, history, disk, tried) {
+  if (classify(rec, now) !== &quot;live&quot; || (disk.rec &amp;&amp; rec.time &lt; disk.rec.time)) return false;
+  try {
+    const [fm, file] = localFile(SLOTS[disk.slot === 0 ? 1 : 0]);
+    const saved = Math.max(now, disk.saved + 1);
+    const json = JSON.stringify({ feed: rec.f, history, saved, tried });
+    fm.writeString(file, json);
+    return fm.readString(file) === json;
+  } catch (_) { return false; }
+}
+async function requestJSON(path, timeout) {
+  const req = new Request(HOME + path + &quot;?v=&quot; + Math.floor(Date.now()/60000));
+  req.timeoutInterval = timeout;
+  req.headers = { Accept: &quot;application/json&quot;, &quot;Cache-Control&quot;: &quot;no-cache&quot; };
+  req.onRedirect = () =&gt; null;
+  const body = await req.loadString();
+  if (!req.response || req.response.statusCode !== 200) throw Error(&quot;Feed unavailable&quot;);
+  if (!body || body.length &gt; 180000) throw Error(&quot;Unreadable edition&quot;);
+  return JSON.parse(body);
+}
+async function liveRequest() {
+  const start = Date.now();
+  for (let i = 0; i &lt; 2; i++) {
+    try {
+      const f = await requestJSON(&quot;widget.json&quot;, i ? 4 : 8);
+      return inspect(f, Date.now());
+    } catch (e) {
+      if (i || Date.now() - start &gt;= 2200) return null;
+    }
+  }
+  return null;
+}
+async function update() {
+  const old = readDisk(Date.now());
+  let rec = await liveRequest();
+  const now = Date.now(), disk = readDisk(now);
+  const older = !!(rec &amp;&amp; disk.rec &amp;&amp; rec.time &lt; disk.rec.time);
+  if (older) rec = null;
+  const mode = rec ? classify(rec, now) : &quot;failed&quot;;
+  const history = Object.assign({}, old.history, disk.history);
+  const floor = shift(dayOf(now), -59);
+  for (const key of Object.keys(history)) if (key &lt; floor) delete history[key];
+  const tried = {};
+  if (mode === &quot;live&quot;) {
+    const source = trackerData(rec);
+    for (const [k,rows] of Object.entries(source)) {
+      const pairs = rows.map(r =&gt; [r[8],r[1]]);
+      if (validRows(pairs)) history[k] = pairs;
+    }
+  }
+  let saved = true;
+  if (mode === &quot;live&quot;) {
+    history[rec.f.date] = rec.rows;
+    saved = persist(rec, now, history, disk, tried);
+  }
+  // If today's incomplete report contains a real alert, preserve its headline
+  // underneath the warning. Old reports are always labelled and never green.
+  const backup = disk.rec || old.rec;
+  let display = rec;
+  const showAlert = mode === &quot;partial&quot; &amp;&amp; rec.f.alerts.length &gt; 0;
+  if (mode !== &quot;live&quot; &amp;&amp; !showAlert &amp;&amp; backup &amp;&amp; (!rec || backup.time &gt;= rec.time || rec.incomplete)) {
+    display = backup;
+  }
+  return { mode, rec, display, history, now, saved, older };
+}
+
+// Weighted changes compare two adjacent periods of N calendar days. Each daily
+// snapshot is counted once. Skip the result if a day is missing or the previous
+// period has zero revenue. Addresses are not unique people.
+function period(history, end, n, chain) {
+  let rev = 0, count = 0;
+  for (let i = 0; i &lt; n; i++) {
+    const day = history[shift(end, -i)];
+    if (!day || !validPair(day[chain])) return null;
+    rev += day[chain][0]; count += day[chain][1];
+  }
+  return rev / count;
+}
+function change(h, d, n, chain) {
+  const recent = period(h, d, n, chain);
+  const before = period(h, shift(d, -n), n, chain);
+  return finite(recent) &amp;&amp; before &gt; 0 ? 100 * (recent / before - 1) : null;
+}
+function pct(v) {
+  if (!finite(v)) return &quot;–&quot;;
+  if (Math.abs(v) &lt; 0.05) return &quot;0.0%&quot;;
+  if (Math.abs(v) &gt;= 10000) return &quot;&gt;9999%&quot;;
+  return (v &gt; 0 ? &quot;+&quot; : &quot;−&quot;) + Math.abs(v).toFixed(Math.abs(v) &gt;= 100 ? 0 : 1) + &quot;%&quot;;
+}
+function usd(x) {
+  if (!finite(x)) return &quot;–&quot;;
+  if (x &gt; 0 &amp;&amp; x &lt; 0.00005) return &quot;&lt;$0.0001&quot;;
+  return &quot;$&quot; + x.toFixed(x &gt;= 1 ? 2 : 4);
+}
+function stats(m) {
+  const d = m.display.f.date;
+  return CHAINS.map((name, i) =&gt; {
+    const p = m.display.rows[i];
+    const delta = n =&gt; m.mode === &quot;live&quot; ? change(m.history, d, n, i) : null;
+    return { name, value: p[0] / p[1], daily: delta(1), week: delta(7), month: delta(30) };
+  });
+}
+function headline(m) {
+  if (m.mode !== &quot;live&quot;) {
+    const states = {
+      waiting: [&quot;Awaiting today’s edition&quot;, &quot;The morning check starts at 06:00 UK.&quot;],
+      late: [&quot;Waiting for today’s update&quot;, &quot;The 07:00 target has passed. Checking again shortly.&quot;],
+      overdue: [&quot;Update overdue&quot;, &quot;Today’s edition could not be confirmed by 07:15 UK.&quot;],
+      stale: [&quot;Edition out of date&quot;, &quot;The publisher flagged this edition as stale.&quot;],
+      failed: [&quot;Unable to verify today’s update&quot;, m.older ? &quot;The response was older than the saved copy.&quot; : &quot;The feed is unavailable or did not pass validation.&quot;],
+      partial: [&quot;Incomplete review&quot;, m.rec &amp;&amp; clean(m.rec.f.gaps[0]) || &quot;One or more network figures could not be verified.&quot;]
+    };
+    const s = states[m.mode] || states.failed;
+    return { title: s[0], detail: s[1], tone: P.gold, badge: &quot;Unverified&quot; };
+  }
+  const f = m.rec.f, count = f.alerts.length;
+  if (!count) return { title: &quot;No material changes&quot;, detail: clean(f.summary), badge: &quot;Complete&quot;, tone: P.blue };
+  const badge = f.alerts.every(x =&gt; x.effect === f.alerts[0].effect) ? f.alerts[0].effect : &quot;Mixed&quot;;
+  return { title: count + &quot; material &quot; + (count === 1 ? &quot;alert&quot; : &quot;alerts&quot;), detail: clean(f.summary),
+           badge, tone: effects[badge] };
+}
+
+// Native Scriptable layout. A regular tap always opens the sources dashboard.
+const color = (hex, alpha = 1) =&gt; new Color(hex, alpha);
+function row(parent) {
+  const r = parent.addStack();
+  r.layoutHorizontally();
+  r.centerAlignContent();
+  return r;
+}
+function label(parent, value, size, hex = P.white, weight = &quot;regular&quot;, lines = 1, scale = 0.84) {
+  const t = parent.addText(String(value));
+  t.font = weight === &quot;bold&quot; ? Font.boldSystemFont(size)
+    : weight === &quot;semi&quot; ? Font.semiboldSystemFont(size)
+    : weight === &quot;number&quot; ? Font.mediumMonospacedSystemFont(size)
+    : Font.regularSystemFont(size);
+  t.textColor = color(hex);
+  t.lineLimit = lines;
+  t.minimumScaleFactor = scale;
+  return t;
+}
+function titleBar(w, m, small) {
+  const r = row(w);
+  if (!small) {
+    const logo = r.addStack();
+    logo.layoutHorizontally();
+    logo.bottomAlignContent();
+    [7, 14, 10].forEach((h, i) =&gt; {
+      if (i) logo.addSpacer(2);
+      const bar = logo.addStack();
+      bar.size = new Size(3, h);
+      bar.cornerRadius = 1.5;
+      bar.backgroundColor = color(i === 1 ? P.mint : P.blue);
+    });
+    r.addSpacer(7);
+  }
+  label(r, m.demo ? &quot;DEMO ONLY&quot; : &quot;Ledger Watch&quot;, small ? 11 : 13, m.demo ? P.gold : P.white, &quot;bold&quot;);
+  r.addSpacer();
+  if (!small) {
+    label(r, m.mode === &quot;live&quot; &amp;&amp; m.rec.f.alerts.length ? m.rec.f.alerts.length + (m.rec.f.alerts.length === 1 ? &quot; alert · &quot; : &quot; alerts · &quot;) + shortDay(dayOf(m.now)) : shortDay(dayOf(m.now)), 11, P.soft, &quot;semi&quot;);
+    // Older versions of Scriptable can still show the data without this control.
+    if (!m.demo &amp;&amp; typeof r.addRefreshButton === &quot;function&quot;) {
+      try { r.addSpacer(9); r.addRefreshButton(&quot;Refresh&quot;); } catch (_) {}
+    }
+  }
+}
+function verdict(w, view, small) {
+  if (small) {
+    label(w, view.title, 16, view.tone, &quot;bold&quot;, 2);
+    return;
+  }
+  const r = row(w);
+  label(r, view.title, 17, P.white, &quot;bold&quot;, 1, 0.76);
+  r.addSpacer();
+  const tag = row(r);
+  tag.setPadding(3, 7, 3, 7);
+  tag.backgroundColor = color(view.tone, 0.14);
+  tag.cornerRadius = 7;
+  label(tag, view.badge, 11, view.tone, &quot;semi&quot;);
+}
+// Same daily report. Only one copy of each headline is shown.
+const TRACKER = HOME + &quot;tracker/&quot;;
+const metricNames = [&quot;Transactions&quot;, &quot;Active addrs&quot;, &quot;DEX volume&quot;, &quot;App fees&quot;,
+  &quot;App revenue&quot;, &quot;Rev / addr&quot;, &quot;Stablecoins&quot;, &quot;Market cap&quot;, &quot;Chain rev&quot;];
+function shortNumber(x, money = false) {
+  if (!finite(x) || x &lt; 0) return &quot;–&quot;;
+  const unit = x &gt;= 1e9 ? 1e9 : x &gt;= 1e6 ? 1e6 : x &gt;= 1000 ? 1000 : 1;
+  const value = x / unit;
+  return (money ? &quot;$&quot; : &quot;&quot;) + value.toFixed(unit === 1 || value &gt;= 100 ? 0 : value &gt;= 10 ? 1 : 2)
+    + (unit === 1e9 ? &quot;B&quot; : unit === 1e6 ? &quot;M&quot; : unit === 1000 ? &quot;K&quot; : &quot;&quot;);
+}
+function relative(a, b) {
+  return finite(a) &amp;&amp; a &gt;= 0 &amp;&amp; finite(b) &amp;&amp; b &gt; 0 ? a / b : null;
+}
+function ratioText(n) {
+  if (!finite(n)) return &quot;–&quot;;
+  if (n &gt; 0 &amp;&amp; n &lt; 0.01) return &quot;&lt;.01×&quot;;
+  return n.toFixed(n &lt; 10 ? 2 : 1) + &quot;×&quot;;
+}
+function trackerData(rec) {
+  const f = rec.f, dates = {}, t = f.tracker || {};
+  for (const day of Array.isArray(t.days) ? t.days : []) {
+    if (!Array.isArray(day) || !realDay(day[0]) || day[0] &gt; f.date ||
+        day[0] &lt; shift(f.date, -59) || !Array.isArray(day[1]) || day[1].length !== 4) continue;
+    if (day[1].every(a =&gt; Array.isArray(a) &amp;&amp; a.length === 9 &amp;&amp;
+        a.every(n =&gt; n === null || (finite(n) &amp;&amp; n &gt;= 0)))) dates[day[0]] = day[1];
+  }
+  const now = dates[f.date] || CHAINS.map(() =&gt; Array(9).fill(null));
+  dates[f.date] = now.map((a,i) =&gt; {
+    const v = a.slice();
+    if (rec.rows) {
+      v[1] = rec.rows[i][1]; v[5] = rec.rows[i][0] / v[1]; v[8] = rec.rows[i][0];
+    }
+    return v;
+  });
+  return dates;
+}
+function summaries(f) {
+  const rows = f.tracker &amp;&amp; Array.isArray(f.tracker.brief) ? f.tracker.brief : [];
+  const alerts = f.alerts;
+  const pick = alerts.length ? alerts.slice(0, 2) : [null];
+  return pick.map((item,i) =&gt; {
+    const v = rows[i], valid = Array.isArray(v) &amp;&amp; nonempty(v[0]) &amp;&amp; nonempty(v[1]);
+    const title = valid ? clean(v[0]) : clean(item ? item.title : f.headline);
+    const note = valid ? clean(v[1]) : clean(item ? item.why : f.summary).split(/\.\s/)[0];
+    return { title, note, effect: item ? item.effect : &quot;Watching&quot;, valid };
+  });
+}
+function news(w, m, slim) {
+  const f = m.rec.f;
+  const items = summaries(f);
+  if (!f.alerts.length) {
+    label(w, &quot;No material changes&quot;, 13, P.blue, &quot;semi&quot;);
+    w.addSpacer(4);
+  }
+  items.forEach((item,i) =&gt; {
+    if (i) w.addSpacer(slim ? 6 : 9);
+    const r = row(w);
+    r.url = HOME;
+    const accent = effects[item.effect] || P.blue;
+    const edge = r.addStack();
+    edge.size = new Size(3, slim ? 27 : 31);
+    edge.cornerRadius = 1.5;
+    edge.backgroundColor = color(accent);
+    r.addSpacer(8);
+    const block = r.addStack();
+    block.layoutVertically();
+    const h = row(block);
+    const mark = {Strengthened:&quot;▲&quot;, Weakened:&quot;▼&quot;, Mixed:&quot;◆&quot;, Watching:&quot;•&quot;}[item.effect];
+    label(h, item.title, slim ? 13 : 14, P.white, &quot;bold&quot;, item.valid ? 1 : 2, 0.79);
+    h.addSpacer();
+    label(h, mark || &quot;•&quot;, 10, accent, &quot;bold&quot;);
+    block.addSpacer(2);
+    if (item.valid || items.length &lt; 2)
+      label(block, item.note, slim ? 11 : 12, P.pale, &quot;regular&quot;, items.length === 1 ? 2 : 1, 0.8);
+    r.addSpacer(1);
+  });
+}
+// A trace represents SOL / ETH for that metric, never an invented baseline.
+// Missing days are gaps. A single observation has no directional meaning.
+function trace(cell, vals, width) {
+  const samples = vals.filter(finite);
+  if (samples.length &lt; 2 || typeof DrawContext === &quot;undefined&quot;) return false;
+  try {
+    const h = 14, g = new DrawContext();
+    g.size = new Size(width, h);
+    g.opaque = false;
+    g.respectScreenScale = true;
+    const low = Math.min(...samples), high = Math.max(...samples);
+    const ink = P.blue;
+    g.setStrokeColor(color(ink));
+    g.setLineWidth(1.35);
+    let last = null;
+    vals.forEach((v,i) =&gt; {
+      if (!finite(v)) { last = null; return; }
+      const x = 2 + (width - 4) * i / (vals.length - 1);
+      const y = high &gt; low ? h - 2 - (h - 4) * (v - low) / (high - low) : h / 2;
+      const point = new Point(x,y);
+      if (last) {
+        const path = new Path();
+        path.move(last); path.addLine(point); g.addPath(path); g.strokePath();
+      }
+      const rad = i === vals.length - 1 ? 1.8 : 0.96;
+      g.setFillColor(color(ink));
+      g.fillEllipse(new Rect(x-rad, y-rad, 2*rad, 2*rad));
+      last = point;
+    });
+    const img = cell.addImage(g.getImage());
+    img.imageSize = new Size(width, h);
+    return true;
+  } catch (_) { return false; }
+}
+function comparison(w, m, slim) {
+  const dates = trackerData(m.display), d = m.display.f.date;
+  const [sol,eth] = dates[d];
+  const live = m.mode === &quot;live&quot;;
+  const chart = w.addStack();
+  chart.layoutVertically();
+  chart.url = TRACKER;
+  const head = row(chart);
+  label(head, &quot;Solana vs Ethereum&quot;, 13, P.white, &quot;bold&quot;);
+  head.addSpacer();
+  const cap = relative(eth[7],sol[7]);
+  label(head, !live ? &quot;As of &quot; + shortDay(d) : finite(cap) ?
+    &quot;ETH cap &quot; + cap.toFixed(1) + &quot;× SOL&quot; : &quot;Base layers&quot;, 10.5, P.soft, &quot;semi&quot;);
+  chart.addSpacer(6);
+  const widths = slim ? [49,49,43,34] : [57,57,49,40];
+  const cell = (r,j) =&gt; {
+    const c = row(r);
+    c.size = new Size(widths[j],0);
+    c.addSpacer();
+    return c;
+  };
+  const h = row(chart);
+  label(h, &quot;24h · L1&quot;, 10.5, P.soft, &quot;semi&quot;);
+  h.addSpacer();
+  [&quot;SOL&quot;, &quot;ETH&quot;, &quot;SOL/ETH&quot;, &quot;7d&quot;].forEach((x,i) =&gt; {
+    label(cell(h,i),x,10.5,i===0?P.mint:i===1?P.blue:P.soft,&quot;semi&quot;);
+  });
+  chart.addSpacer(2);
+  const keys = [0,1,2,3,4,5];
+  if (live &amp;&amp; m.rec.f.alerts.length === 1 &amp;&amp; !slim) keys.push(8);
+  for (const k of keys) {
+    const r = row(chart);
+    r.size = new Size(0, slim ? 17 : live ? 21 : 18);
+    const a = sol[k], b = eth[k], q = relative(a,b);
+    const price = x =&gt; k === 5 ? usd(x) : shortNumber(x,k &gt; 1);
+    label(r,metricNames[k],slim?10.5:11.8,P.pale,&quot;semi&quot;,1,0.76);
+    r.addSpacer();
+    const font = slim ? 10.4 : 11.4;
+    label(cell(r,0),price(a),font,live?P.mint:P.soft,&quot;number&quot;,1,0.75);
+    label(cell(r,1),price(b),font,live?P.blue:P.soft,&quot;number&quot;,1,0.75);
+    label(cell(r,2),ratioText(q),font,live?P.white:P.soft,&quot;number&quot;,1,0.74);
+    const box = cell(r,3);
+    const vals = Array.from({length:7},(_,i)=&gt;{
+      const x = dates[shift(d,i-6)];
+      return x ? relative(x[0][k], x[1][k]) : null;
+    });
+    if (!live || !trace(box, vals, widths[3]-5)) label(box,&quot;–&quot;,11,P.soft);
+  }
+  return keys.some(k =&gt; !finite(sol[k]) || !finite(eth[k])) ? &quot;Some data missing&quot; : &quot;7d · ratio trend&quot;;
+}
+function large(w, m, v) {
+  let slim = false, tall = false;
+  try {
+    const screen = Device.screenSize();
+    slim = Math.min(screen.width, screen.height) &lt;= 375 || Math.max(screen.width, screen.height) &lt; 800;
+    tall = Math.max(screen.width, screen.height) &gt;= 920;
+  } catch (_) {}
+  w.setPadding(slim ? 8 : 11, 14, slim ? 8 : 11, 14);
+  titleBar(w, m, false);
+  w.addSpacer(slim ? 5 : 8);
+  if (m.mode === &quot;live&quot;) news(w,m,slim);
+  else {
+    warning(w,m,v,false);
+    if (m.mode === &quot;partial&quot; &amp;&amp; m.rec &amp;&amp; m.rec.f.alerts.length) {
+      w.addSpacer(5);
+      label(w,clean(m.rec.f.alerts[0].title),12,P.pale,&quot;semi&quot;,2);
+    }
+  }
+  w.addSpacer();
+  let hint = &quot;&quot;;
+  if (m.display &amp;&amp; m.display.rows) {
+    w.addSpacer(slim ? 4 : 8);
+    const rule = w.addStack();
+    rule.size = new Size(0,1); rule.backgroundColor = color(P.rule); rule.addSpacer();
+    w.addSpacer(slim ? 5 : 9);
+    hint = comparison(w,m,slim);
+  } else if (m.mode !== &quot;live&quot;) {
+    label(w, &quot;Tap for the full report. A fresh check will be requested automatically.&quot;, 12, P.soft, &quot;regular&quot;,3);
+  }
+  w.addSpacer();
+  w.addSpacer(tall ? 10 : 6);
+  if (m.mode === &quot;live&quot; &amp;&amp; m.rec.f.alerts.length &gt; 2)
+    hint = &quot;+&quot; + (m.rec.f.alerts.length-2) + &quot; more alerts&quot;;
+  foot(w,m,hint);
+}
+
+function foot(w, m, hint) {
+  const r = row(w);
+  const live = m.mode === &quot;live&quot;;
+  const msg = live ? &quot;Published &quot; + timeUK(m.rec.time) + &quot; UK&quot;
+    : m.display ? &quot;As of &quot; + stamp(m.display.time) + &quot; UK&quot; : &quot;Tried &quot; + timeUK(m.now) + &quot; UK&quot;;
+  label(r, msg, 10, P.soft);
+  r.addSpacer();
+  if (m.saved === false) label(r, &quot;Cache unavailable&quot;, 10, P.gold);
+  else if (hint) label(r, hint, 10, P.soft);
+  if (m.display &amp;&amp; m.saved !== false &amp;&amp; !hint) {
+    r.addSpacer();
+    const d = r.addDate(new Date(m.display.time));
+    d.applyRelativeStyle();
+    d.font = Font.regularSystemFont(10);
+    d.textColor = color(P.soft);
+    d.lineLimit = 1;
+  }
+}
+function warning(w, m, view, full) {
+  label(w, view.title, full ? 19 : 16, P.gold, &quot;bold&quot;, 2);
+  w.addSpacer(5);
+  label(w, view.detail, 12, P.pale, &quot;regular&quot;, full ? 3 : 2);
+  if (!full) return;
+  w.addSpacer(10);
+  const x = m.display;
+  if (!x) {
+    label(w, &quot;No saved edition is available. Tap to open the dashboard or try Refresh.&quot;, 13, P.soft, &quot;regular&quot;, 3);
+    return;
+  }
+  const partial = m.mode === &quot;partial&quot; &amp;&amp; x === m.rec;
+  const lead = partial ? &quot;PARTIAL EDITION&quot; : x === m.rec &amp;&amp; x.f.date === dayOf(m.now) ? &quot;REFERENCE ONLY&quot; : &quot;PREVIOUS DATA&quot;;
+  label(w, lead + &quot;   /   &quot; + stamp(x.time) + &quot; UK&quot;, 10, P.soft, &quot;semi&quot;);
+  w.addSpacer(4);
+  if (x.f.alerts.length) label(w, clean(x.f.alerts[0].title), 13, P.pale, &quot;semi&quot;, 2);
+  else label(w, &quot;The current alert status is unconfirmed.&quot;, 12, P.pale, &quot;regular&quot;, 2);
+}
+function compact(w, m, v, small) {
+  w.setPadding(11, 13, 10, 13);
+  titleBar(w, m, small);
+  w.addSpacer(6);
+  if (!small &amp;&amp; m.mode === &quot;live&quot;) {
+    news(w,m,true);
+    w.addSpacer();
+    foot(w,m,&quot;&quot;);
+    return;
+  }
+  if (m.mode === &quot;live&quot;) {
+    verdict(w, v, small);
+    w.addSpacer(4);
+    if (small &amp;&amp; m.rec.f.alerts.length) label(w, v.badge, 11, v.tone, &quot;semi&quot;);
+    const text = summaries(m.rec.f)[0].title;
+    if (!/no material change/i.test(text)) label(w, text, small ? 11.5 : 13, P.pale, &quot;semi&quot;, 2);
+  } else if (small) label(w, v.title, 15, P.gold, &quot;bold&quot;, 3);
+  else warning(w, m, v, false);
+  w.addSpacer();
+  if (small) label(w, m.mode === &quot;live&quot; ? stamp(m.rec.time) + &quot; UK&quot; : &quot;Tried &quot; + stamp(m.now), 10, P.soft);
+  else foot(w, m, &quot;&quot;);
+}
+function render(m, size) {
+  const w = new ListWidget(), v = headline(m);
+  w.url = HOME;
+  if (size.startsWith(&quot;accessory&quot;)) {
+    const ok = m.mode === &quot;live&quot;;
+    if (size === &quot;accessoryCircular&quot;) {
+      label(w, ok ? String(m.rec.f.alerts.length) : &quot;!&quot;, 20, P.white, &quot;bold&quot;);
+      label(w, ok ? &quot;Alerts&quot; : &quot;Check&quot;, 10, P.white);
+    } else {
+      label(w, ok ? shortDay(m.rec.f.date) + &quot; · &quot; + v.title : &quot;Check Ledger Watch&quot;, 12, P.white, &quot;semi&quot;);
+      if (size !== &quot;accessoryInline&quot;) label(w, ok ? clean(m.rec.f.headline) : v.title, 11, P.pale, &quot;regular&quot;, 2);
+    }
+  } else {
+    w.backgroundColor = color(P.base);
+    if (size === &quot;small&quot; || size === &quot;medium&quot;) compact(w, m, v, size === &quot;small&quot;);
+    else large(w, m, v);
+  }
+  w.refreshAfterDate = new Date(nextCheck(m.now, m.mode));
+  return w;
+}
+
+// The preview menu is only for manual runs. Samples never update stored data.
+function trendNote(m) {
+  if (m.mode !== &quot;live&quot;) return &quot;Period comparisons require a verified current edition.&quot;;
+  let n = 0;
+  while (n &lt; 60 &amp;&amp; m.history[shift(m.rec.f.date, -n)]) n++;
+  const lines = stats(m).map(r =&gt; r.name + &quot;   &quot; + usd(r.value) + &quot;   &quot; + pct(r.daily) + &quot;   &quot; + pct(r.week) + &quot;   &quot; + pct(r.month));
+  return &quot;USD per active address · 24h\nChange vs prior day, week and month\n\n&quot; +
+    lines.join(&quot;\n&quot;) + &quot;\n\n&quot; + n + &quot; consecutive daily snapshots saved. Changes compare total revenue divided by total active address-days in equal windows. 7d requires 14 days and 30d requires 60. A dash means unavailable. Daily windows may overlap. Addresses can include bots and multiple wallets per person.&quot;;
+}
+function sample(m, mode) {
+  const demo = Object.assign({}, m, { mode, demo: true, saved: true });
+  if (mode === &quot;partial&quot;) demo.rec = null;
+  if (mode === &quot;failed&quot;) demo.display = null;
+  return demo;
+}
+async function preview(m, w) {
+  await w.presentLarge();
+  const menu = new Alert();
+  menu.title = &quot;Ledger Watch&quot;;
+  menu.message = &quot;The first preview used the live connection. Test previews never change your saved data.&quot;;
+  [&quot;Revenue details&quot;, &quot;Medium widget&quot;, &quot;Small widget&quot;, &quot;Test an overdue update&quot;, &quot;Test incomplete coverage&quot;, &quot;Test no connection&quot;].forEach(t =&gt; menu.addAction(t));
+  menu.addCancelAction(&quot;Done&quot;);
+  const pick = await menu.presentSheet();
+  if (pick === 0) {
+    const a = new Alert();
+    a.title = &quot;Network revenue&quot;;
+    a.message = trendNote(m);
+    a.addAction(&quot;Done&quot;);
+    await a.presentAlert();
+  } else if (pick === 1) await render(m, &quot;medium&quot;).presentMedium();
+  else if (pick === 2) await render(m, &quot;small&quot;).presentSmall();
+  else if (pick &gt;= 3 &amp;&amp; pick &lt;= 5) await render(sample(m, [&quot;overdue&quot;,&quot;partial&quot;,&quot;failed&quot;][pick - 3]), &quot;large&quot;).presentLarge();
+}
+async function main() {
+  let m, w;
+  try {
+    m = await update();
+    w = render(m, family);
+  } catch (e) {
+    console.warn(&quot;Ledger Watch could not render: &quot; + String(e));
+    w = new ListWidget();
+    w.backgroundColor = color(P.base);
+    w.url = HOME;
+    w.addText(&quot;Ledger Watch&quot;);
+    w.addText(&quot;Update unverified. Tap for the dashboard.&quot;);
+    w.refreshAfterDate = new Date(Date.now() + 15 * MIN);
+    m = null;
+  }
+  Script.setWidget(w);
+  if (isApp) {
+    if (m) await preview(m, w);
+    else await w.presentLarge();
+  }
+}
+// Optional: use the Scriptable Run Script action with the text parameter
+// &quot;check&quot; in a personal Shortcuts automation. Widget refresh never sends alerts.
+async function checkAlerts() {
+ const m=await update(), today=dayOf(m.now)
+ const [fm,path]=localFile(&quot;ledger-watch-check-v1.json&quot;)
+ let memo={}
+ try { if (fm.fileExists(path)) memo=JSON.parse(fm.readString(path))||{} } catch(_){}
+ if(memo.date!==today)memo={date:today}
+ async function notify(id,title,body){
+   const n=new Notification()
+   n.title=title
+   n.body=body
+   n.identifier='ledger-watch-'+today+'-'+id
+   n.openURL=HOME
+   await n.schedule()
+ }
+ const f=m.rec?.f
+ const material=m.rec&amp;&amp;f.date===today&amp;&amp;!f.stale&amp;&amp;f.status==='alert'&amp;&amp;f.alerts.length&gt;0&amp;&amp;['live','partial'].includes(m.mode)
+ if(material&amp;&amp;!memo.alerted){
+   const a=summaries(f)
+   await notify('news','Ledger Watch · '+shortDay(today)+(m.mode==='partial'?' · Partial review':''),
+     a.map(x=&gt;x.title+' · '+x.note).join('\n'))
+   memo.alerted=true
+ }
+ if(m.mode==='live')delete memo.failedAt
+ else if(!material){
+   if(!memo.failedAt)memo.failedAt=m.now
+   if(!memo.warned&amp;&amp;!memo.alerted&amp;&amp;m.now&gt;=at(today,WHEN.overdue)&amp;&amp;m.now-memo.failedAt&gt;=10*MIN){
+     await notify('late','Ledger Watch · Check the morning feed','Two checks failed to confirm a complete edition. Tap for the latest report.')
+     memo.warned=true
+   }
+ }
+ fm.writeString(path,JSON.stringify(memo))
+}
+
+try {
+  if (!config.runsInWidget &amp;&amp; typeof args !== &quot;undefined&quot; &amp;&amp; args.shortcutParameter === &quot;check&quot;) await checkAlerts();
+  else await main();
+} finally { Script.complete(); }
+</textarea><p class="fine">If copying is blocked, tap inside the code, choose Select All, then Copy. You can also <a href="https://jonny-lloyd.github.io/ledger-watch/widget.js">open plain text</a>.</p></details></div>
+ <div><div class="widget"><div class="row"><div class="logo">Ledger Watch</div><span class="when" id="stamp"></span></div><div id="brief" class="news"></div>
+ <div class="row sub">Solana vs Ethereum <small id="caps"></small></div><div id="mini"></div><div class="end"><span id="pub"></span><span>7d · ratio trend</span></div></div>
+ <p class="fine">Preview with the latest data. Each line tracks the SOL/ETH ratio over up to seven days. A dash means too few readings. <a href="https://jonny-lloyd.github.io/ledger-watch/tracker/">Explore the numbers</a></p></div>
+ </main><script>const data={"tracker":{"brief":[["EU bans dealings with KuCoin Global","Affected holders lose a route to cash out BTC and SOL."]],"observed":"2026-12-19T05:30:48Z","days":[["2026-12-14",[[null,2380000,null,null,null,0.008081932773109243,null,null,19235],[null,466231,null,null,null,0.16301146856386642,null,null,76001],[null,3350000,null,null,null,0.12602119402985074,null,null,422171],[null,2320000,null,null,null,0.010739224137931035,null,null,24915]]],["2026-12-15",[[null,2510000,null,null,null,0.009218725099601593,null,null,23139],[null,524834,null,null,null,0.11313291440722209,null,null,59376],[null,3560000,null,null,null,0.18155084269662922,null,null,646321],[null,2250000,null,null,null,0.011589333333333333,null,null,26076]]],["2026-12-16",[[null,2340000,null,null,null,0.009883333333333333,null,null,23127],[null,578775,null,null,null,0.15504125091788692,null,null,89734],[null,3640000,null,null,null,0.22839972527472527,null,null,831375],[null,2280000,null,null,null,0.018346052631578947,null,null,41829]]],["2026-12-17",[[null,2470000,null,null,null,0.009099595141700405,null,null,22476],[null,599214,null,null,null,0.12449141708972086,null,null,74597],[null,3650000,null,null,null,0.19158958904109588,null,null,699302],[null,2230000,null,null,null,0.011865470852017937,null,null,26460]]],["2026-12-18",[[108280000,2380000,986340000,5660000,2440000,0.01193655462184874,12746000000,33172000000,28409],[1870000,499720,1346000000,11560000,2590000,0.1253461938685664,130131000000,174891000000,62638],[11370000,3160000,64250000,357865,194375,0.20078069620253164,91901000000,26637000000,634467],[17220000,2060000,674110000,2510000,885577,0.013335436893203883,12479000000,56888000000,27471]]],["2026-12-19",[[98860000,2320000,971090000,5770000,2630000,0.010118534482758621,12621000000,35536000000,23475],[1980000,521076,1142000000,9450000,1400000,0.11071321649816918,130021000000,189874000000,57690],[11510000,3320000,45140000,239429,107020,0.1867343373493976,90885000000,26811000000,619958],[16680000,2030000,654810000,1500000,540534,0.012672906403940887,12462000000,59492000000,25726]]]]},"install":true,"date":"2026-12-19","stamp":"19 Dec 2026, 05:34 UK","alerts":["Weakened"],"status":"alert","partial":false,"headline":"EU bans transactions with KuCoin Global"};(function client({tracker,install,date,stamp,alerts,status,partial,headline}){
+ const by=k=>document.getElementById(k), el=(tag,text='',klass='')=>{
+  const e=document.createElement(tag); e.textContent=text;e.className=klass;return e
+ }
+ const format=(d,year=false)=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:year?'numeric':undefined,timeZone:'UTC'})
+ const dateAt=i=>new Date(Date.parse(date+'T00:00:00Z')+86400000*i).toISOString().slice(0,10)
+ const names=['Solana','Ethereum','Tron','BNB Chain'], ticker=['SOL','ETH','TRX','BNB']
+ const labels=['Transactions','Active addrs','DEX volume','App fees','App revenue','Rev / addr','Stablecoins','Market cap','Chain rev']
+ const long=['Transactions','Active addresses','Decentralised exchange volume','App fees','App revenue','Chain revenue per active address','Stablecoin market cap','Native-token market cap','Chain revenue']
+ const days=Object.fromEntries(tracker.days), current=days[date]
+ let peer=1,k=1,n=7
+ const valid=Number.isFinite
+ const ratio=(x,y)=>valid(x)&&y>0?x/y:null
+ const fmt=(x,i)=>{
+   if(!valid(x))return '–'
+   if(i===5)return x>0&&x<.00005?'<$0.0001':'$'+x.toFixed(4)
+   const m=x>=1e9?1e9:x>=1e6?1e6:x>=1e3?1e3:1
+   return (i>=2?'$':'')+(x/m).toFixed(x/m>=100||m===1?0:x/m>=10?1:2)+(m===1e9?'B':m===1e6?'M':m===1e3?'K':'')
+ }
+ const mult=x=>!valid(x)?'–':x>0&&x<.01?'<.01×':x.toFixed(x>=10?1:2)+'×'
+ function series(i){return Array.from({length:n},(_,j)=>{
+   const d=dateAt(j+1-n),a=days[d]
+   return {d,r:a?ratio(a[0][i],a[peer][i]):null}
+ })}
+ function svg(points,small) {
+   const vals=points.map(p=>p.r).filter(valid)
+   if(vals.length<2)return el('span','–')
+   const min=Math.min(...vals),max=Math.max(...vals),W=small?64:600,H=small?18:115
+   const make=(name,attrs)=>{const x=document.createElementNS('http://www.w3.org/2000/svg',name)
+     for(const a in attrs)x.setAttribute(a,attrs[a]);return x}
+   const frame=make('svg',{viewBox:[0,0,W,H].join(' '),preserveAspectRatio:'none','aria-label':'Ratio from '+mult(vals[0])+' to '+mult(vals.at(-1)),role:'img'})
+   if(small)frame.setAttribute('class','spark')
+   const stroke=small?(install?'#95bdfc':'#217d77'):'#7be3be'
+   let prev=null
+   if(!small)for(const y of [8,H/2,H-8])frame.append(make('path',{d:'M0 '+y+'H'+W,stroke:'#30475b','stroke-dasharray':'3 4'}))
+   points.forEach((p,j)=>{
+     if(!valid(p.r)){prev=null;return}
+     const inset=small?2:8,x=inset+j*(W-inset*2)/(points.length-1)
+     const y=min===max?H/2:H-inset-(p.r-min)*(H-inset*2)/(max-min)
+     if(prev)frame.append(make('path',{d:'M'+prev+'L'+x+','+y,stroke,fill:'none','stroke-width':small?1.6:2.8,'vector-effect':'non-scaling-stroke'}))
+     prev=x+','+y
+     const point=make('circle',{cx:x,cy:y,r:small?(j===points.length-1?2:1):4,fill:stroke})
+     const title=make('title',{});title.textContent=format(p.d)+' · '+mult(p.r);point.append(title);frame.append(point)
+   })
+   return frame
+ }
+ function drawTable(){
+   const table=by(install?'mini':'rows');table.replaceChildren()
+   const head=el('div','','grid hdr')
+   for(const v of ['24h · L1','SOL',ticker[peer],'SOL/'+ticker[peer],n+'d'])head.append(el('span',v))
+   table.append(head)
+   for(const i of (install?[0,1,2,3,4,5]:[0,1,2,3,4,5,8,6,7])){
+    const a=current[0][i],b=current[peer][i]
+    const r=el(install?'div':'button','','grid')
+    for(const s of [labels[i],fmt(a,i),fmt(b,i),mult(ratio(a,b))])r.append(el('span',s))
+    const end=el('span');end.append(svg(series(i),true));r.append(end)
+    if(!install){
+      r.setAttribute('aria-pressed',String(i===k));r.title=long[i]
+      r.onclick=()=>{k=i;drawTable();drawChart();by('rows').querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+    }
+    table.append(r)
+   }
+ }
+ function drawChart(){
+   const p=series(k),a=p.filter(x=>valid(x.r)),container=by('plot')
+   container.replaceChildren()
+   by('metric').textContent=long[k]+' · SOL/'+ticker[peer]
+   by('caption').textContent='Latest '+mult(p.at(-1).r)+' · '+a.length+' of '+n+' daily readings'
+   if(a.length<2){container.append(el('p',a.length?'First observation recorded on '+format(a[0].d)+'. A second reading is needed to plot the trend.':'No comparable readings for this period.','none'));return}
+   const ends=el('div','','end')
+   ends.append(el('span',format(a[0].d)+' · '+mult(a[0].r)),el('span',format(a.at(-1).d)+' · '+mult(a.at(-1).r)))
+   container.append(svg(p,false),ends)
+   const readings=el('details'),title=el('summary','Daily ratios')
+   title.style.color='#9fe4d6';readings.append(title)
+   for(const v of [...a].reverse()){
+    const r=el('div','','end');r.append(el('span',format(v.d)),el('span',fmt(days[v.d][0][k],k)+' / '+fmt(days[v.d][peer][k],k)),el('span',mult(v.r)));readings.append(r)
+   }
+   container.append(readings)
+ }
+ const warn=status==='stale'?'Last edition only. Today’s review is overdue.':partial?'Incomplete review. Check the full report for gaps.':''
+ if(install){
+   const copy=by('copy'),box=by('code')
+   copy.onclick=async()=>{
+     let ok=false
+     try{if(!box.value.startsWith('// Variables used by Scriptable.')||box.value.length<10000)throw Error();await navigator.clipboard.writeText(box.value);ok=true}catch(_){
+       by('details').open=true;box.focus();box.select();box.setSelectionRange(0,box.value.length)
+       try{ok=document.execCommand('copy')}catch(_){}
+     }
+     by('result').textContent=ok?'Copied. Open Scriptable and paste into Ledger Watch.':'Select all the code below, then choose Copy.'
+     if(ok)copy.querySelector('span').textContent='Copied'
+   }
+   by('stamp').textContent=alerts.length+' alert'+(alerts.length===1?'':'s')+' · '+format(date)
+   if(warn)by('brief').append(el('strong',warn))
+   else{
+    const brief=tracker.brief.length?tracker.brief:[[headline,'Open the report for details.']]
+    if(!alerts.length)by('brief').append(el('strong','No material changes'))
+    brief.forEach(([t,note],i)=>{
+      const block=el('div','','blurb'),effect=alerts[i]||'Watching'
+      const [mark,c]={Strengthened:['▲','#7bd4b1'],Weakened:['▼','#fe9495'],Watching:['•','#95bdfc'],Mixed:['◆','#f5c36a']}[effect]
+      block.style.setProperty('--accent',c)
+      const sign=el('span',mark,'symbol');sign.title=effect;sign.setAttribute('aria-label',effect)
+      block.append(sign,el('strong',t),el('p',note))
+      by('brief').append(block)
+    })
+   }
+   const cap=ratio(current[1][7],current[0][7])
+   by('caps').textContent=valid(cap)?'ETH cap '+cap.toFixed(1)+'× SOL':'Base layers'
+   by('pub').textContent='Published '+stamp.split(', ').at(-1)
+   drawTable()
+ }else{
+   by('stamp').textContent='Morning edition · '+stamp
+   if(warn)by('status').append(el('div',warn,'flag'))
+   for(let j=1;j<=3;j++){
+     const b=el('button',names[j]);by('peers').append(b)
+     b.onclick=()=>{peer=j;update()}
+   }
+   function update(){
+     Array.from(by('peers').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1===peer)))
+     Array.from(by('period').children).forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.n)===n)))
+     drawTable();drawChart()
+   }
+   for(const b of by('period').children)b.onclick=()=>{n=Number(b.dataset.n);update()}
+   by('observed').textContent='Address and chain revenue data come from the '+stamp+' edition. '+
+     (tracker.observed?'Additional data checked '+new Date(tracker.observed).toLocaleString('en-GB',{timeZone:'Europe/London',dateStyle:'medium',timeStyle:'short'})+' UK. ':'')+
+     'Rolling windows may overlap. Dashes indicate missing data or an undefined ratio. Lines show the ratio by day, with gaps left blank. Each row has its own scale.'
+   for(const [j,slug] of ['solana','ethereum','tron','bsc'].entries()){
+    const l=el('a',names[j]);l.href='https://defillama.com/chain/'+slug;by('links').append(l)
+   }
+   by('links').prepend('Source · DefiLlama  ')
+   update()
+ }
+})(data)</script><script>(function freshness(){
+ function check(){
+   const box=document.getElementById('lw-freshness')
+   const d=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/London'}).format(Date.now())
+   const h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(Date.now()).replace(':','')
+   const gap=(Date.parse(d)-Date.parse(box.dataset.date))/86400000
+   if(gap===0)return
+   const note=gap===1&&h<715?'Awaiting today’s edition':'Update overdue'
+   box.textContent=note+' · Showing the '+box.dataset.date+' edition'
+   box.hidden=false
+   const label=document.querySelector('.topline')
+   if(label)label.textContent=note+' · Previous report'
+   const preview=document.getElementById('brief')
+   if(preview)preview.textContent='Previous report only. Check the publication date.'
+ }
+ check();window.addEventListener('pageshow',check);setInterval(check,60000)
+})()</script></body></html>
